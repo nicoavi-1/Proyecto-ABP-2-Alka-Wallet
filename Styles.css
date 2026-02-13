@@ -1,0 +1,178 @@
+/* Reset global */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Estilos generales */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+}
+
+.top-line {
+    height: 15px;
+    background: linear-gradient(to right, #c24a4a, #d6b6ba);
+}
+
+nav {
+    background-color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav h1 {
+    font-size: 24px;
+    color: #333;
+}
+
+nav h1 a {
+    text-decoration: none;
+    color: inherit;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+nav ul li a:hover {
+    color: #b95a5f;
+}
+
+footer {
+    background: linear-gradient(to right, #c24a4a, #d6b6ba);
+    color: white;
+    text-align: center;
+    padding: 10px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+}
+
+.footer-content p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.hero {
+    background: linear-gradient(to right, #c24a4a, #d6b6ba);
+    color: white;
+    padding: 100px 20px;
+    text-align: center;
+}
+
+.form-group label {
+    font-weight: bold;
+    color: #333;
+}
+
+.balance {
+    font-size: 32px;
+    font-weight: bold;
+    color: #333;
+    margin: 20px 0;
+}
+
+/* Estilos específicos para sendmoney.html */
+.sendmoney-container {
+    max-width: 500px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.sendmoney-container h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+.sendmoney-container .form-group {
+    margin-bottom: 20px;
+}
+
+.sendmoney-container label {
+    display: block;
+    margin-bottom: 5px;
+    color: #555;
+    font-weight: bold;
+}
+
+.sendmoney-container input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.sendmoney-container .button-group {
+    display: flex;
+    gap: 10px;
+}
+
+.sendmoney-container .button-group button,
+.sendmoney-container .button-group a {
+    width: calc(50% - 5px);
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.sendmoney-container .button-group button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+}
+
+.sendmoney-container .button-group button:hover {
+    background-color: #0056b3;
+}
+
+.sendmoney-container .button-group a.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+/* Estilos específicos para transactions.html */
+.transactions-container {
+    max-width: 800px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.transactions-container h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #333;
+}
+/*Estilo para la fila seleccionada de la tabla de contactos*/ 
+.selected-row {
+    background-color: #d0ebff !important;
+}
