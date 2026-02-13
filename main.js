@@ -100,24 +100,30 @@ $(function () {
   initBalance(0);
   renderBalanceIfExists();
 
-  // ---------------- LOGIN (login.html) ----------------
-  $('#loginForm').submit(function (e) {
+ // ---------------- LOGIN (login.html) ----------------
+const $loginForm = $('#loginForm');
+
+if ($loginForm.length) {
+  $loginForm.on('submit', function (e) {
     e.preventDefault();
 
-    const email = $('#email').val().trim();
-    const password = $('#password').val().trim();
+    const user = $('#email').val().trim();   // el input es "Usuario"
+    const pass = $('#password').val().trim();
 
-    if (!email || !password) {
-      showAlert('#alert-container', 'Por favor, ingresa tu correo electrónico y contraseña.', 'danger');
-      return;
+    if (user === 'admin' && pass === '12345') {
+      localStorage.setItem('isLogged', 'true');
+      showAlert('#alert-container', 'Login exitoso. Redirigiendo al menú...', 'success');
+
+      setTimeout(() => {
+        window.location.href = 'menu.html';
+      }, 800);
+    } else {
+      showAlert('#alert-container', 'Usuario o contraseña incorrectos.', 'danger');
     }
-
-    showAlert('#alert-container', 'Login exitoso. Redirigiendo al menú...', 'success');
-
-    setTimeout(() => {
-      window.location.href = 'menu.html';
-    }, 800);
   });
+
+  return;
+}
 
   // ---------------- MENÚ (menu.html) ----------------
   $('#depositBtn').click(function (e) {
@@ -138,11 +144,13 @@ $(function () {
     setTimeout(() => (window.location.href = 'transactions.html'), 700);
   });
 
-  $('#logoutBtn').click(function (e) {
-    e.preventDefault();
-    showAlert('#alert-container', 'Cerrando sesión...', 'warning');
-    setTimeout(() => (window.location.href = 'login.html'), 700);
-  });
+$('#logoutBtn').click(function (e) {
+  e.preventDefault();
+  showAlert('#alert-container', 'Cerrando sesión...', 'warning');
+  localStorage.removeItem('isLogged');
+  setTimeout(() => (window.location.href = 'login.html'), 700);
+});
+
 
   // ---------------- DEPÓSITO (deposit.html) ----------------
   // Mostrar saldo actual (si existe #balance)
