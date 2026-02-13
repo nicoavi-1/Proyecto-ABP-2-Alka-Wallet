@@ -97,66 +97,76 @@ function getTipoTransaccion(tipo) {
 // ======================= INIT ============================
 // =========================================================
 $(function () {
+
+  // ===== PROTECCIÓN DE RUTAS =====
+  const protectedPages = ['menu.html', 'deposit.html', 'sendmoney.html', 'transactions.html'];
+  const currentPage = window.location.pathname.split('/').pop();
+  const isLogged = localStorage.getItem('isLogged') === 'true';
+
+  // si está en una página protegida y NO está logueado => fuera
+  if (protectedPages.includes(currentPage) && !isLogged) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // ===== LOGIN (solo corre si existe el form) =====
+  const $loginForm = $('#loginForm');
+
+  if ($loginForm.length) {
+    $loginForm.on('submit', function (e) {
+      e.preventDefault();
+
+      const user = $('#email').val().trim();     // input usuario (id=email)
+      const pass = $('#password').val().trim();  // input password
+
+      if (user === 'admin' && pass === '12345') {
+        localStorage.setItem('isLogged', 'true');
+        showAlert('#alert-container', 'Login exitoso. Redirigiendo al menú...', 'success');
+
+        setTimeout(() => {
+          window.location.href = 'menu.html';
+        }, 800);
+      } else {
+        showAlert('#alert-container', 'Usuario o contraseña incorrectos.', 'danger');
+      }
+    });
+
+    // clave: en login no cargamos el resto
+    return;
+  }
+
+  // ===== INICIALIZACIÓN GENERAL (todas las páginas menos login) =====
   initBalance(0);
   renderBalanceIfExists();
 
- // ---------------- LOGIN (login.html) ----------------
-const $loginForm = $('#loginForm');
-
-if ($loginForm.length) {
-  $loginForm.on('submit', function (e) {
-    e.preventDefault();
-
-    const user = $('#email').val().trim();   // el input es "Usuario"
-    const pass = $('#password').val().trim();
-
-    if (user === 'admin' && pass === '12345') {
-      localStorage.setItem('isLogged', 'true');
-      showAlert('#alert-container', 'Login exitoso. Redirigiendo al menú...', 'success');
-
-      setTimeout(() => {
-        window.location.href = 'menu.html';
-      }, 800);
-    } else {
-      showAlert('#alert-container', 'Usuario o contraseña incorrectos.', 'danger');
-    }
-  });
-
-  return;
-}
-
   // ---------------- MENÚ (menu.html) ----------------
-  $('#depositBtn').click(function (e) {
+  $('#depositBtn').on('click', function (e) {
     e.preventDefault();
     showAlert('#alert-container', 'Redirigiendo a Depósitos...', 'info');
     setTimeout(() => (window.location.href = 'deposit.html'), 700);
   });
 
-  $('#sendMoneyBtn').click(function (e) {
+  $('#sendMoneyBtn').on('click', function (e) {
     e.preventDefault();
     showAlert('#alert-container', 'Redirigiendo a Enviar Dinero...', 'info');
     setTimeout(() => (window.location.href = 'sendmoney.html'), 700);
   });
 
-  $('#transactionsBtn').click(function (e) {
+  $('#transactionsBtn').on('click', function (e) {
     e.preventDefault();
     showAlert('#alert-container', 'Redirigiendo a Últimos Movimientos...', 'info');
     setTimeout(() => (window.location.href = 'transactions.html'), 700);
   });
 
-$('#logoutBtn').click(function (e) {
-  e.preventDefault();
-  showAlert('#alert-container', 'Cerrando sesión...', 'warning');
-  localStorage.removeItem('isLogged');
-  setTimeout(() => (window.location.href = 'login.html'), 700);
-});
-
+  $('#logoutBtn').on('click', function (e) {
+    e.preventDefault();
+    showAlert('#alert-container', 'Cerrando sesión...', 'warning');
+    localStorage.removeItem('isLogged');
+    setTimeout(() => (window.location.href = 'login.html'), 700);
+  });
 
   // ---------------- DEPÓSITO (deposit.html) ----------------
-  // Mostrar saldo actual (si existe #balance)
-  renderBalanceIfExists();
-
-  $('#depositForm').submit(function (e) {
+  $('#depositForm').on('submit', function (e) {
     e.preventDefault();
 
     const value = Number($('#amount').val());
@@ -168,39 +178,28 @@ $('#logoutBtn').click(function (e) {
     const newBalance = getBalance() + value;
     setBalance(newBalance);
 
-    // registrar transacción real
-    registrarTransaccion({
-      descripcion: 'Depósito',
-      monto: value,
-      tipo: 'deposito'
-    });
+    registrarTransaccion({ descripcion: 'Depósito', monto: value, tipo: 'deposito' });
 
-    // Leyenda debajo del formulario con el monto depositado
     $('#deposit-info').removeClass('d-none').text(`Depositaste: ${formatCLP(value)}`);
-
-    // Mensaje éxito con bootstrap
     showAlert('#alert-container', `Depósito realizado con éxito. Nuevo saldo: ${formatCLP(newBalance)}`, 'success');
 
-    // Redirigir con delay 2s
     setTimeout(() => {
       window.location.href = 'menu.html';
     }, 2000);
   });
 
   // ---------------- SENDMONEY (sendmoney.html) ----------------
-  // Mostrar/ocultar form de contacto (si existe)
-  $('#toggleAddContact').click(function (e) {
+  $('#toggleAddContact').on('click', function (e) {
     e.preventDefault();
     $('#addContactPanel').slideDown(200);
   });
 
-  $('#cancelAddContact').click(function (e) {
+  $('#cancelAddContact').on('click', function (e) {
     e.preventDefault();
     $('#addContactForm')[0]?.reset();
     $('#addContactPanel').slideUp(200);
   });
 
-  // Render contactos + búsqueda
   function renderContactos(filter = '') {
     const $list = $('#contactsList');
     if ($list.length === 0) return;
@@ -239,34 +238,27 @@ $('#logoutBtn').click(function (e) {
     });
   }
 
-  // Cargar contactos si estamos en sendmoney
   if ($('#contactsList').length) {
     renderBalanceIfExists();
     renderContactos('');
 
-    // búsqueda en vivo
     $('#searchContact').on('input', function () {
       renderContactos($(this).val());
     });
 
-    // selección (delegación)
     $('#contactsList').on('click', '.contact-item', function () {
       const idx = Number($(this).data('index'));
       $('#contactsList .contact-item').removeClass('active');
       $(this).addClass('active');
 
-      const contactos = getContactos();
-      const c = contactos[idx];
-
+      const c = getContactos()[idx];
       $('#contactsList').data('selected', idx);
       $('#selectedContact').text(c ? `${c.nombreyapellido} (${c.alias})` : 'Ninguno');
 
-      // mostrar botón enviar dinero SOLO si hay selección
       $('#sendMoneySubmit').removeClass('d-none').hide().fadeIn(150);
     });
 
-    // Validar y guardar contacto
-    $('#addContactForm').submit(function (e) {
+    $('#addContactForm').on('submit', function (e) {
       e.preventDefault();
 
       const nombreyapellido = $('#nombreyapellido').val().trim();
@@ -279,8 +271,6 @@ $('#logoutBtn').click(function (e) {
         return;
       }
 
-      // Validación extra (CBU no aplica en Chile; si tu consigna lo pide, cambia este bloque por tu campo)
-      // Aquí validamos RUT básico: 12345678-9 o 12345678-K
       const rutRegex = /^[0-9]{7,8}-[0-9Kk]$/;
       if (!rutRegex.test(rut)) {
         showAlert('#alert-container', 'RUT inválido. Usa formato 12345678-9 o 12345678-K.', 'danger');
@@ -293,16 +283,12 @@ $('#logoutBtn').click(function (e) {
 
       showAlert('#alert-container', 'Contacto guardado con éxito.', 'success');
 
-      // limpiar y ocultar panel
       this.reset();
       $('#addContactPanel').slideUp(200);
-
-      // refrescar lista
       renderContactos($('#searchContact').val() || '');
     });
 
-    // Enviar dinero (submit)
-    $('#sendMoneyForm').submit(function (e) {
+    $('#sendMoneyForm').on('submit', function (e) {
       e.preventDefault();
 
       const selectedIdx = $('#contactsList').data('selected');
@@ -324,8 +310,7 @@ $('#logoutBtn').click(function (e) {
         return;
       }
 
-      const contactos = getContactos();
-      const destinatario = contactos[selectedIdx];
+      const destinatario = getContactos()[selectedIdx];
 
       setBalance(current - value);
       registrarTransaccion({
@@ -336,13 +321,10 @@ $('#logoutBtn').click(function (e) {
 
       renderBalanceIfExists();
 
-      // Mensaje confirmación abajo
       $('#transfer-info').removeClass('d-none')
         .text(`Transferencia exitosa a ${destinatario.nombreyapellido} por ${formatCLP(value)}.`);
 
       showAlert('#alert-container', 'Transferencia realizada con éxito.', 'success');
-
-      // ocultar botón enviar dinero hasta próxima selección
       $('#sendMoneySubmit').addClass('d-none');
       $('#amount').val('');
     });
@@ -385,10 +367,7 @@ $('#logoutBtn').click(function (e) {
   }
 
   if ($('#transactionsBody').length) {
-    // inicial
-    mostrarUltimosMovimientos('todos');
-
-    // filtro por tipo
+      mostrarUltimosMovimientos('todos');
     $('#filterTipo').on('change', function () {
       mostrarUltimosMovimientos($(this).val());
     });
